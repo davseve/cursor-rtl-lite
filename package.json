@@ -1,0 +1,84 @@
+{
+  "name": "cursor-rtl-lite",
+  "displayName": "Cursor RTL Lite",
+	"description": "Adds a Chat RTL button. Auto-restores after Cursor updates.",
+	"version": "0.6.0",
+  "publisher": "davseve",
+  "engines": {
+    "vscode": "^1.94.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "cursorRtlLite.activate",
+        "title": "Cursor RTL Lite: Activate (patch + layout menu)"
+      },
+      {
+        "command": "cursorRtlLite.deactivate",
+        "title": "Cursor RTL Lite: Deactivate (restore files)"
+      },
+      {
+        "command": "cursorRtlLite.status",
+        "title": "Cursor RTL Lite: Check Status"
+      },
+      {
+        "command": "cursorRtlLite.toggleChatRtl",
+        "title": "Chat RTL",
+        "toggledWhen": "config.cursorRtlLite.chatRtl"
+      }
+    ],
+    "configuration": {
+      "title": "Cursor RTL Lite",
+      "properties": {
+        "cursorRtlLite.chatRtl": {
+          "type": "boolean",
+          "default": false,
+          "description": "Wrap chat message text with direction=rtl."
+        }
+      }
+    },
+    "keybindings": [
+      {
+        "command": "cursorRtlLite.toggleChatRtl",
+        "key": "ctrl+alt+r",
+        "mac": "cmd+alt+r"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "cursorRtlLite.toggleChatRtl"
+        }
+      ],
+      "layoutControlMenu": [
+        {
+          "command": "cursorRtlLite.toggleChatRtl",
+          "group": "z_rtl"
+        }
+      ],
+      "MenubarAppearanceMenu": [
+        {
+          "command": "cursorRtlLite.toggleChatRtl",
+          "group": "z_rtl"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "build": "node esbuild.mjs --production",
+    "package": "npx --yes @vscode/vsce package --allow-missing-repository --skip-license",
+    "open-cursor": "node dist/cli.mjs activate && open -a Cursor"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.94.0",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.7.0"
+  }
+}
