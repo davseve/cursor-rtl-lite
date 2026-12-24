@@ -3,6 +3,7 @@ import { constants as fsConstants } from 'fs';
 import * as path from 'path';
 import type { CursorInstallation, WorkbenchEntry } from './finder.js';
 import {
+  ASSET_VERSION,
   CSS_FILENAME,
   HTML_COMMENT,
   HTML_LINK_MARKER,
@@ -15,7 +16,6 @@ import {
 import { exists } from './utils.js';
 
 const WORKBENCH_JS_CHECKSUM_KEY = 'vs/code/electron-sandbox/workbench/workbench.js';
-const ASSET_VERSION = '0.6.0';
 const CSS_HREF = `../../../workbench/${CSS_FILENAME}?v=${ASSET_VERSION}`;
 const JS_SRC = `../../../workbench/${JS_FILENAME}?v=${ASSET_VERSION}`;
 
@@ -32,6 +32,17 @@ async function htmlHasMarker(htmlPath: string): Promise<boolean> {
   try {
     const content = await fs.readFile(htmlPath, 'utf-8');
     return content.includes(HTML_LINK_MARKER);
+  } catch {
+    return false;
+  }
+}
+
+const BOOT_VERSION_TOKEN = `RTL_LITE_VERSION = '${ASSET_VERSION}'`;
+
+export async function bootIsCurrent(installation: CursorInstallation): Promise<boolean> {
+  try {
+    const content = await fs.readFile(installation.workbenchJsPath, 'utf-8');
+    return content.includes(BOOT_VERSION_TOKEN);
   } catch {
     return false;
   }

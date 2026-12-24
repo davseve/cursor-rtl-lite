@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { readCursorVersion } from './cursor-version.js';
 import { findCursorInstall } from './finder.js';
-import { addRtl, isPatched, removeRtl, writeChatRtlState } from './injector.js';
+import { addRtl, bootIsCurrent, isPatched, removeRtl, writeChatRtlState } from './injector.js';
 
 const ENABLED_STATE_KEY = 'enabled';
 const RESTART_PROMPT_VERSION_KEY = 'restartPromptVersion';
@@ -121,7 +121,7 @@ async function ensurePatched(
   if (!installation) {
     return { ok: false, freshlyPatched: false };
   }
-  if (await isPatched(installation)) {
+  if ((await isPatched(installation)) && (await bootIsCurrent(installation))) {
     return { ok: true, freshlyPatched: false };
   }
 
@@ -167,10 +167,7 @@ async function maintainPatch(context: vscode.ExtensionContext): Promise<void> {
   }
 
   const cursorVersion = await readCursorVersion(installation.productJsonPath);
-  const patchedBefore = await isPatched(installation);
-  const { ok, freshlyPatched } = patchedBefore
-    ? { ok: true, freshlyPatched: false }
-    : await ensurePatched(installation);
+  const { ok, freshlyPatched } = await ensurePatched(installation);
   await syncWorkbenchState();
 
   if (!ok) {

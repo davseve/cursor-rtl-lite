@@ -1,3 +1,4 @@
+export const ASSET_VERSION = '0.6.2';
 export const HTML_LINK_MARKER = 'cursor-rtl-lite.css';
 export const CSS_FILENAME = 'cursor-rtl-lite.css';
 export const JS_FILENAME = 'cursor-rtl-lite.js';
@@ -78,33 +79,78 @@ export const RTL_CSS = `/* cursor-rtl-lite */
     direction: rtl;
 }
 
-[dir="rtl"] [data-streamdown="table-wrapper"],
-[dir="rtl"] [data-streamdown="table"],
-[dir="rtl"] .tableWrapper,
-[dir="rtl"] .tableWrapper > table {
-    direction: rtl;
+html.cursor-rtl-lite-on body {
+    /* Diagnostic: slightly red tint if ON */
+    /* background-color: rgba(255, 0, 0, 0.05) !important; */
 }
 
-[dir="rtl"] [data-streamdown="table-header-cell"],
-[dir="rtl"] [data-streamdown="table-cell"],
-[dir="rtl"] .tableWrapper :is(th, td) {
-    direction: rtl;
-    text-align: start;
+html.cursor-rtl-lite-on :is(
+    [data-message-role="human"],
+    [data-message-role="ai"],
+    [data-message-role="user"],
+    [data-message-role="assistant"],
+    [data-message-kind="human"],
+    [data-message-kind="assistant"],
+    .composer-rendered-message,
+    .composer-human-message,
+    .markdown-root,
+    .ui-markdown,
+    .chat-markdown-part,
+    [class*="chat-markdown-part"],
+    .aislash-editor-input,
+    .aislash-editor-input-readonly,
+    [data-lexical-editor="true"],
+    .chat-markdown-part.rendered-markdown,
+    .chat-message-content,
+    .chat-bubble,
+    .composer-message,
+    .prose,
+    .chat-message
+),
+html.cursor-rtl-lite-on :is(
+    [data-message-role="human"],
+    [data-message-role="ai"],
+    [data-message-role="user"],
+    [data-message-role="assistant"],
+    .composer-rendered-message,
+    .markdown-root,
+    .aislash-editor-input,
+    .aislash-editor-input-readonly,
+    [data-lexical-editor="true"],
+    .chat-markdown-part.rendered-markdown,
+    .chat-message-content,
+    .chat-bubble,
+    .composer-message,
+    .prose,
+    .chat-message
+) * {
+    direction: rtl !important;
+    text-align: start !important;
 }
 
-[dir="rtl"] pre,
-[dir="rtl"] code,
-[dir="rtl"] .ui-markdown__inline-code,
-[dir="rtl"] .composer-code-block-container,
-[dir="rtl"] .composer-diff-block,
-[dir="rtl"] .composer-tool-former-message,
-[dir="rtl"] .composer-terminal-output,
-[dir="rtl"] .composer-tool-call-container,
-[dir="rtl"] .composer-message-codeblock,
-[dir="rtl"] .monaco-editor {
-    direction: ltr;
-    unicode-bidi: isolate;
-    text-align: left;
+html.cursor-rtl-lite-on :is(
+    [data-message-role="human"],
+    [data-message-role="ai"],
+    [data-message-role="user"],
+    [data-message-role="assistant"],
+    .composer-rendered-message,
+    .markdown-root,
+    .aislash-editor-input
+) :is(
+    pre,
+    code,
+    .ui-markdown__inline-code,
+    .composer-code-block-container,
+    .composer-message-codeblock,
+    .monaco-editor,
+    pre *,
+    code *,
+    .composer-message-codeblock *,
+    .monaco-editor *
+) {
+    direction: ltr !important;
+    unicode-bidi: isolate !important;
+    text-align: left !important;
 }
 `;
 
@@ -118,7 +164,13 @@ export const RTL_JS = `${JS_BOOT_MARKER}
     var OLD_BTN_ID = '${OLD_BTN_ID}';
     var TITLEBAR_BTN_ID = '${TITLEBAR_BTN_ID}';
     var STORAGE_KEY = 'cursor-rtl-lite-active';
+    var RTL_LITE_VERSION = '${ASSET_VERSION}';
     var STATE_URL = '../../../workbench/${STATE_FILENAME}';
+    try {
+        if (localStorage.getItem(STORAGE_KEY) !== 'false') {
+            document.documentElement.classList.add('cursor-rtl-lite-on');
+        }
+    } catch (err) {}
     var TEXT_SELECTORS = [
         '.composer-rendered-message',
         '.composer-human-message',
@@ -129,16 +181,29 @@ export const RTL_JS = `${JS_BOOT_MARKER}
         '[data-message-kind="assistant"]',
         '[data-agent-transcript-human-bubble]',
         '.ui-markdown',
-        '[data-lexical-editor="true"]'
+        '[data-lexical-editor="true"]',
+        '[data-message-role="human"]',
+        '[data-message-role="ai"]',
+        '[data-message-role="user"]',
+        '[data-message-role="assistant"]',
+        '.chat-markdown-part',
+        '[class*="chat-markdown-part"]',
+        '.aislash-editor-input',
+        '.aislash-editor-input-readonly',
+        '.chat-message-content',
+        '.chat-bubble',
+        '.composer-message',
+        '.prose',
+        '.chat-message'
     ];
     var lastFileState = null;
 
     function isOn() {
-        return localStorage.getItem(STORAGE_KEY) === 'true';
+        return localStorage.getItem(STORAGE_KEY) !== 'false';
     }
 
     function wrapChatText(on) {
-        var nodes = document.querySelectorAll(TEXT_SELECTORS.join(','));
+        var nodes = collectDeep(TEXT_SELECTORS.join(','));
         for (var i = 0; i < nodes.length; i++) {
             if (on) {
                 nodes[i].setAttribute('dir', 'rtl');
@@ -154,6 +219,7 @@ export const RTL_JS = `${JS_BOOT_MARKER}
 
     function applyOn(on) {
         localStorage.setItem(STORAGE_KEY, on ? 'true' : 'false');
+        document.documentElement.classList.toggle('cursor-rtl-lite-on', on);
         wrapChatText(on);
     }
 
@@ -366,7 +432,7 @@ export const RTL_JS = `${JS_BOOT_MARKER}
             started = true;
             removeOldButton();
             placeTitlebarButton();
-            wrapChatText(isOn());
+            applyOn(isOn());
             scanMenus();
             pollStateFile();
             var observer = new MutationObserver(function() {

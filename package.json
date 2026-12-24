@@ -2,7 +2,7 @@
   "name": "cursor-rtl-lite",
   "displayName": "Cursor RTL Lite",
 	"description": "Adds a Chat RTL button. Auto-restores after Cursor updates.",
-	"version": "0.6.0",
+	"version": "0.6.2",
   "publisher": "davseve",
   "engines": {
     "vscode": "^1.94.0"
